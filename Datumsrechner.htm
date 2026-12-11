@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<!-- Copyright GS 2026 -->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Datumsrechner</title>
+<style>
+body { background:#bbb; font-family:sans-serif; margin:0; padding:10px; }
+/* gemeinsamer Rahmen mit Nietenreihen fuer Tastenleiste und beide Kalenderteile */
+#frame { box-sizing:border-box; width:fit-content; max-width:100%; margin:14px auto 0; padding:30px 20px 32px;
+  background-color:#1b2240; border:3px solid #6b4c12;
+  box-shadow:0 4px 10px rgba(0,0,0,.6), 0 0 0 1px #000, inset 0 0 0 1px rgba(255,244,190,.35);
+  background-image:radial-gradient(circle, #e4dcc4 0 2px, #8c8672 3px, transparent 4px),
+                   radial-gradient(circle, #e4dcc4 0 2px, #8c8672 3px, transparent 4px);
+  background-size:76px 12px, 76px 12px; background-repeat:repeat-x, repeat-x;
+  background-position:50% 8px, 50% calc(100% - 8px); }
+#top { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:20px; }
+.nav { font:italic bold 17px Georgia,"Times New Roman",serif; letter-spacing:.5px; color:#3a2706; cursor:pointer;
+  text-shadow:0 1px 0 rgba(255,244,190,.8); padding:7px 18px; border-radius:8px; border:2px solid #6b4c12;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px),
+             linear-gradient(150deg,#f6e3a0 0%,#cfa84e 40%,#f0d98a 60%,#a98433 100%);
+  box-shadow:0 2px 4px rgba(0,0,0,.7), inset 0 0 4px rgba(255,255,255,.5); }
+.nav:active { box-shadow:inset 0 2px 5px rgba(0,0,0,.6); transform:translateY(1px); }
+#panels { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; }
+.panel { display:flex; flex-direction:column; position:relative; width:380px; max-width:calc(100vw - 40px); background:#fff; border:4px solid #000; }
+.panel h2 { margin:0; background:#000; color:#fff; font-size:24px; line-height:1.2; text-align:center; padding:4px; white-space:nowrap; overflow:hidden; }
+.panel h2 .sub { display:block; font-size:inherit; font-weight:inherit; height:1.2em; }
+.panel .in { flex:1 1 auto; position:relative; padding:24px 10px 28px; text-align:center; background-color:#1b2240;
+  background-image:radial-gradient(circle, #e4dcc4 0 2px, #8c8672 3px, transparent 4px),
+                   radial-gradient(circle, #e4dcc4 0 2px, #8c8672 3px, transparent 4px);
+  background-size:76px 12px, 76px 12px; background-repeat:repeat-x, repeat-x;
+  background-position:50% 6px, 50% calc(100% - 6px); }
+.panel .tag { font-size:24px; font-weight:bold; min-height:30px; color:#f0dfa0; text-shadow:0 1px 2px #000; background:#1b2240; width:fit-content; margin:0 auto; padding:0 10px; }
+.panel .info { font-size:16px; min-height:22px; color:#d9d0aa; background:#1b2240; width:fit-content; margin:0 auto; padding:0 10px; }
+/* Messingplatte mit ovalen Anzeigefenstern (nach dem Vorbild der Zeitmaschine) */
+.plate { position:relative; z-index:0; box-sizing:border-box; margin:28px 12px 24px; padding:24px 18px; border-radius:14px;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px),
+             linear-gradient(150deg,#f6e3a0 0%,#cfa84e 35%,#f0d98a 55%,#a98433 100%);
+  border:2px solid #6b4c12; box-shadow:0 4px 10px rgba(0,0,0,.75), inset 0 0 8px rgba(255,255,255,.45); }
+.plate::after { content:""; position:absolute; inset:5px; border:1.5px solid rgba(107,76,18,.8); border-radius:10px;
+  box-shadow:0 1px 0 rgba(255,244,190,.8), inset 0 1px 0 rgba(255,244,190,.6); pointer-events:none; }
+/* viktorianische Verzierungen */
+.orn { position:absolute; pointer-events:none; overflow:visible; z-index:1; }
+.otl { left:0; top:0; width:60px; height:60px; }
+.otr { right:0; top:0; width:60px; height:60px; transform:scaleX(-1); }
+.obl { left:0; bottom:0; width:60px; height:60px; transform:scaleY(-1); }
+.obr { right:0; bottom:0; width:60px; height:60px; transform:scale(-1,-1); }
+.ocrest { left:50%; top:-29px; width:140px; height:34px; margin-left:-70px; }
+.ocrest2 { left:50%; bottom:-22px; width:100px; height:24px; margin-left:-50px; transform:scaleY(-1); }
+.oearl { left:-14px; top:50%; width:22px; height:64px; margin-top:-32px; }
+.oearr { right:-14px; top:50%; width:22px; height:64px; margin-top:-32px; transform:scaleX(-1); }
+.screw { position:absolute; z-index:2; width:13px; height:13px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle at 35% 30%, #fff3b8 0, #e3bd50 35%, #9a7420 75%, #5e440f 100%);
+  box-shadow:0 1px 2px rgba(0,0,0,.8), inset 0 0 1px rgba(0,0,0,.6); }
+.screw::after { content:""; position:absolute; left:1.5px; right:1.5px; top:50%; height:2px; margin-top:-1px;
+  background:#3a2706; box-shadow:0 1px 0 rgba(255,240,170,.7); transform:rotate(var(--r,35deg)); }
+.plate .row { display:flex; gap:10px; margin-bottom:10px; }
+.plate input, .plate select { box-sizing:border-box; height:58px; margin:0; padding:0 8px; min-width:0;
+  font-family:"Courier New",Courier,monospace; font-weight:bold; text-align:center; text-align-last:center; color:#2b2112;
+  border:4px solid #b48c35; border-radius:50%; outline:none; -webkit-appearance:none; appearance:none;
+  text-shadow:0 0 1px rgba(0,0,0,.35);
+  box-shadow:inset 0 0 10px rgba(0,0,0,.5), 0 0 0 2px #7c5d1c, 0 1px 3px rgba(0,0,0,.6); }
+.plate input:focus, .plate select:focus { box-shadow:inset 0 0 10px rgba(0,0,0,.5), 0 0 0 2px #fff6c0, 0 0 8px #fff6c0; }
+.plate .mon { flex:1 1 0; font-size:16px; cursor:pointer; padding:0 4px;
+  background:radial-gradient(ellipse at 30% 22%, rgba(255,255,255,.4), transparent 55%), #3db5ae; }
+.plate .dat { flex:0 0 98px; width:98px; font-size:44px;
+  background:radial-gradient(ellipse at 30% 22%, rgba(255,255,255,.4), transparent 55%), #e6c63c; }
+.plate .jahr { display:block; width:100%; font-size:32px;
+  background:radial-gradient(ellipse at 30% 22%, rgba(255,255,255,.4), transparent 55%), #ef7d5b; }
+.tf { position:absolute; right:12px; bottom:26px; z-index:2; box-sizing:border-box; padding:4px 17px 5px;
+  border-radius:6px; border:1.5px solid #6b4c12; font:italic bold 13px Georgia,"Times New Roman",serif; letter-spacing:.5px; text-align:center; line-height:1.2;
+  color:#3a2706; text-shadow:0 1px 0 rgba(255,244,190,.8); white-space:nowrap;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px),
+             linear-gradient(150deg,#f6e3a0 0%,#cfa84e 40%,#f0d98a 60%,#a98433 100%);
+  box-shadow:0 2px 4px rgba(0,0,0,.7), inset 0 0 4px rgba(255,255,255,.5); }
+.tf::before { content:""; position:absolute; inset:2px; border:1px solid rgba(107,76,18,.6); border-radius:4px; pointer-events:none; }
+.tf .screw { width:7px; height:7px; top:50%; margin-top:-3.5px; }
+.tf .screw::after { left:1px; right:1px; height:1px; margin-top:-.5px; }
+.tf .sl { left:5px; } .tf .sr { right:5px; }
+.plate option { font-family:sans-serif; font-size:16px; background:#fff; color:#000; }
+.butt { font-size:20px; background:#598359; border:2px outset #598359; border-radius:10px; padding:4px 14px; margin-top:8px; }
+.panel .tag.sonntag { color:#ff7a68; }
+/* Schaltzeile: Eingabe, runder NGZ-Button, Lampe */
+.ctl { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; padding-right:30px; }
+.ctl .butt { margin-top:0; }
+.butt.rund { width:44px; height:44px; padding:0; border-radius:50%; font-size:14px; font-weight:bold; cursor:pointer; }
+.lamp { position:relative; flex:0 0 auto; width:26px; height:26px; border-radius:50%; box-sizing:border-box;
+  background:linear-gradient(150deg,#f6e3a0 0%,#cfa84e 40%,#f0d98a 60%,#a98433 100%);
+  border:1.5px solid #6b4c12; box-shadow:0 2px 4px rgba(0,0,0,.7), inset 0 0 3px rgba(255,255,255,.6); }
+.lamp::before { content:""; position:absolute; inset:3px; border-radius:50%; border:1px solid #6b4c12;
+  background:radial-gradient(circle at 35% 30%, #ffb3a8 0, #ff3b2a 30%, #a01208 80%, #4a0a04 100%);
+  box-shadow:inset 0 0 4px rgba(0,0,0,.6); }
+.lamp.on::before { background:radial-gradient(circle at 35% 30%, #d6ffd0 0, #3dff4a 30%, #0c9a1a 80%, #043d0a 100%);
+  box-shadow:inset 0 0 4px rgba(0,0,0,.6); }
+#copy { text-align:right; font-size:12px; color:#444; padding:0 6px 2px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="brassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a0"/><stop offset=".4" stop-color="#cfa84e"/><stop offset=".6" stop-color="#f0d98a"/><stop offset="1" stop-color="#a98433"/></linearGradient>
+<g id="cp">
+<circle cx="14" cy="14" r="9"/>
+<path d="M23 14 C33 14 37 7 45 7 C52 7 55 14 50 18 C46 21 41 17 44 13"/>
+<path d="M14 23 C14 33 7 37 7 45 C7 52 14 55 18 50 C21 46 17 41 13 44"/>
+</g>
+<g id="o-corner">
+<use href="#cp" transform="translate(.9,.9)" stroke="#fff1b8" fill="none" stroke-width="2" stroke-linecap="round"/>
+<use href="#cp" stroke="#6b4c12" fill="none" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g id="cr">
+<path d="M2 34 C14 34 20 26 28 19 C36 12 44 9 54 8 C58 3 63 0 70 0 C77 0 82 3 86 8 C96 9 104 12 112 19 C120 26 126 34 138 34"/>
+<path d="M2 34 C-4 34 -4 25 2 25 C6 25 6 30 3 30"/>
+<path d="M138 34 C144 34 144 25 138 25 C134 25 134 30 137 30"/>
+<path d="M30 31 C40 24 52 19 62 19"/>
+<path d="M110 31 C100 24 88 19 78 19"/>
+</g>
+<g id="o-crest">
+<path fill="url(#brassG)" d="M2 34 C14 34 20 26 28 19 C36 12 44 9 54 8 C58 3 63 0 70 0 C77 0 82 3 86 8 C96 9 104 12 112 19 C120 26 126 34 138 34 Z"/>
+<use href="#cr" transform="translate(.9,.9)" stroke="#fff1b8" fill="none" stroke-width="2" stroke-linecap="round"/>
+<use href="#cr" stroke="#6b4c12" fill="none" stroke-width="2" stroke-linecap="round"/>
+<circle cx="70" cy="13" r="5.5" fill="#8c2d14" stroke="#6b4c12" stroke-width="1.5"/>
+<circle cx="68.5" cy="11.5" r="1.6" fill="#ffd9c8"/>
+</g>
+<g id="o-ear">
+<path fill="url(#brassG)" stroke="#6b4c12" stroke-width="2" stroke-linejoin="round" d="M22 4 C9 4 2 11 3 19 C4 26 11 27 13 22 C14 19 11 17 9 18 C12 12 16 11 22 12 L22 52 C16 53 12 52 9 46 C11 47 14 45 13 42 C11 37 4 38 3 45 C2 53 9 60 22 60 Z"/>
+<path d="M17 16 L17 48" stroke="#6b4c12" stroke-width="1.2" fill="none" opacity=".6"/>
+</g>
+</defs></svg>
+<div id="frame">
+<div id="top">
+<button class="nav" onclick="location.href='Anleitung.htm'">Anleitung</button>
+<button class="nav" onclick="schritt(-1)">&larr; &minus; 1 Tag</button>
+<button class="nav" onclick="schritt(1)">+ 1 Tag &rarr;</button>
+<button class="nav" onclick="location.href='Grundlagen.htm'">Grundlagen</button>
+</div>
+<div id="panels">
+<div class="panel">
+<h2>Gregorianischer Kalender<span class="sub">&nbsp;</span></h2>
+<div class="in">
+<div class="tag" id="gtag"></div>
+<div class="plate">
+<svg class="orn otl" viewBox="0 0 60 60"><use href="#o-corner"/></svg>
+<svg class="orn otr" viewBox="0 0 60 60"><use href="#o-corner"/></svg>
+<svg class="orn obl" viewBox="0 0 60 60"><use href="#o-corner"/></svg>
+<svg class="orn obr" viewBox="0 0 60 60"><use href="#o-corner"/></svg>
+<svg class="orn ocrest" viewBox="0 0 140 34"><use href="#o-crest"/></svg>
+<svg class="orn ocrest2" viewBox="0 0 140 34"><use href="#o-crest"/></svg>
+<svg class="orn oearl" viewBox="0 0 22 64"><use href="#o-ear"/></svg>
+<svg class="orn oearr" viewBox="0 0 22 64"><use href="#o-ear"/></svg>
+<span class="screw" style="left:7.5px;top:7.5px;--r:25deg"></span>
+<span class="screw" style="right:7.5px;top:7.5px;--r:-40deg"></span>
+<span class="screw" style="left:7.5px;bottom:7.5px;--r:70deg"></span>
+<span class="screw" style="right:7.5px;bottom:7.5px;--r:-10deg"></span>
+<span class="screw" style="left:-1px;top:50%;margin-top:-6.5px;--r:50deg"></span>
+<span class="screw" style="right:-1px;top:50%;margin-top:-6.5px;--r:-65deg"></span>
+<div class="row">
+<input type="text" id="gdatum" class="dat" maxlength="2" onkeydown="if(event.key==='Enter')eingabeG()">
+<select id="gmonat" class="mon" onchange="fitMon(this)"></select>
+</div>
+<input type="text" id="gjahr" class="jahr" maxlength="20" oninput="fitJahr(this)" onkeydown="if(event.key==='Enter')eingabeG()">
+</div>
+<div class="info" id="gwoche"></div>
+<div class="info" id="gschalt"></div>
+<div class="ctl">
+<button class="butt rund" id="ngzbtn" title="Neue Galaktische Zeitrechnung ein/aus" onclick="ngzUmschalten()">NGZ</button>
+<span class="lamp" id="lampe" aria-hidden="true"></span>
+<button class="butt" onclick="eingabeG()">Eingabe</button>
+</div>
+<div class="tf">Tempus<br>Fugit<span class="screw sl" style="--r:20deg"></span><span class="screw sr" style="--r:-50deg"></span></div>
+</div>
+</div>
+<div class="panel">
+<h2>Lemurischer Kalender<span class="sub">dha-Tamar</span></h2>
+<div class="in">
+<div class="tag" id="ltag">&nbsp;</div>
+<div class="plate">
+<svg class="orn otl" viewBox="0 0 60 60"><use href="#o-corner"/></svg>
+<svg class="orn otr" viewBox="0 0 60 60"><use href="#o-corner"/></svg>
+<svg class="orn obl" viewBox="0 0 60 60"><use href="#o-corner"/></svg>
+<svg class="orn obr" viewBox="0 0 60 60"><use href="#o-corner"/></svg>
+<svg class="orn ocrest" viewBox="0 0 140 34"><use href="#o-crest"/></svg>
+<svg class="orn ocrest2" viewBox="0 0 140 34"><use href="#o-crest"/></svg>
+<svg class="orn oearl" viewBox="0 0 22 64"><use href="#o-ear"/></svg>
+<svg class="orn oearr" viewBox="0 0 22 64"><use href="#o-ear"/></svg>
+<span class="screw" style="left:7.5px;top:7.5px;--r:25deg"></span>
+<span class="screw" style="right:7.5px;top:7.5px;--r:-40deg"></span>
+<span class="screw" style="left:7.5px;bottom:7.5px;--r:70deg"></span>
+<span class="screw" style="right:7.5px;bottom:7.5px;--r:-10deg"></span>
+<span class="screw" style="left:-1px;top:50%;margin-top:-6.5px;--r:50deg"></span>
+<span class="screw" style="right:-1px;top:50%;margin-top:-6.5px;--r:-65deg"></span>
+<div class="row">
+<input type="text" id="ldatum" class="dat" maxlength="2" onkeydown="if(event.key==='Enter')eingabeL()">
+<select id="lmonat" class="mon" onchange="fitMon(this)"></select>
+</div>
+<input type="text" id="ljahr" class="jahr" maxlength="20" oninput="fitJahr(this)"
+       onchange="var y=parseInt(this.value.replace('\u2212','-'),10); if(!isNaN(y) &amp;&amp; Math.abs(y)&lt;=MAXJ) fuelleL(y)"
+       onkeydown="if(event.key==='Enter')eingabeL()">
+</div>
+<div class="info" id="lschalt"></div>
+<div class="info">&nbsp;</div>
+<button class="butt" onclick="eingabeL()">Eingabe</button>
+</div>
+</div>
+</div>
+</div>
+<p style="text-align:center"><button class="butt" onclick="heute()">HEUTE</button></p>
+<div id="copy">&copy; GS</div>
+
+<script>
+//CORE
+// Tageszahl = Tage seit 1.1.1970 (proleptisch gregorianisch). Intern wird astronomisch gezaehlt (1 v. Chr. = 0,
+// 2 v. Chr. = -1 usw.), damit die Formeln stimmen; angezeigt und eingegeben wird ohne Jahr 0 (siehe gJahrText/gJahrLesen).
+function floorDiv(a, b) { return Math.floor(a / b); }
+function dfc(y, m, d) {
+  y -= (m <= 2) ? 1 : 0;
+  var era = floorDiv(y, 400), yoe = y - era * 400;
+  var doy = floorDiv(153 * (m > 2 ? m - 3 : m + 9) + 2, 5) + d - 1;
+  var doe = yoe * 365 + floorDiv(yoe, 4) - floorDiv(yoe, 100) + doy;
+  return era * 146097 + doe - 719468;
+}
+function cfd(z) {
+  z += 719468;
+  var era = floorDiv(z, 146097), doe = z - era * 146097;
+  var yoe = floorDiv(doe - floorDiv(doe, 1460) + floorDiv(doe, 36524) - floorDiv(doe, 146096), 365);
+  var y = yoe + era * 400;
+  var doy = doe - (365 * yoe + floorDiv(yoe, 4) - floorDiv(yoe, 100));
+  var mp = floorDiv(5 * doy + 2, 153);
+  var d = doy - floorDiv(153 * mp + 2, 5) + 1;
+  var m = mp < 10 ? mp + 3 : mp - 9;
+  return [y + (m <= 2 ? 1 : 0), m, d];
+}
+function gSchalt(y) { return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0; }
+function gTage(y, m) { return [31, gSchalt(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+
+var MAXJ = 1000000000; // groesstes zulaessiges Jahr (Betrag), schuetzt vor Zahlenueberlauf
+var LNAMEN = ["Jannhis","Keub","Nazhach","Uhs","Fohlad","Sikkhla","Adomet","Aizhidos","Illhach","Thiodege","Ezrach","Eizhel","Berlen'ty der Vrehetatou"];
+var LLAENGE = [36,24,36,24,36,24,36,24,36,24,33,32];
+function lVor(Y) { return 365 * Y + 12 * (floorDiv(Y + 49, 50) + floorDiv(Y + 5449, 5450)); }
+function lExtra(Y) { return (Y % 5450 == 0) ? 24 : (Y % 50 == 0) ? 12 : 0; }
+function lMonate(Y) { var a = LLAENGE.slice(); if (lExtra(Y) > 0) a.push(lExtra(Y)); return a; }
+function lRel(Y, m, t) {                                      // lemurisches Datum -> Ty seit Referenztag
+  var ml = lMonate(Y), s = 0;
+  for (var i = 0; i < m - 1; i++) s += ml[i];
+  return lVor(Y) + s + t - 1;
+}
+// Ankerpunkt: 18. Ty des Torlon Ezrach (11.) im Jahr 6332 dT = 23. Oktober 50068 v. Chr. (intern astronomisch: -50067).
+// Daraus ergibt sich der Referenztag (1. Jannhis im Jahr 0 dT): 27. November 56401 v. Chr.
+var REF = dfc(-50067, 10, 23) - lRel(6332, 11, 18);
+// Tageszahl -> [Jahr, Monat(1..13), Ty]
+function lVonTag(z) {
+  var n = z - REF;
+  var Y = floorDiv(n, 365.2422);
+  while (lVor(Y) > n) Y--;
+  while (lVor(Y + 1) <= n) Y++;
+  var r = n - lVor(Y), ml = lMonate(Y), m = 0;
+  while (r >= ml[m]) { r -= ml[m]; m++; }
+  return [Y, m + 1, r + 1];
+}
+// lemurisches Datum -> Tageszahl
+function lZuTag(Y, m, t) {
+  return REF + lRel(Y, m, t);
+}
+//END
+
+var WT = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+var GM = ["Januar","Februar","M\u00e4rz","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+var cur = 0;
+
+function $(id) { return document.getElementById(id); }
+// Anzeige: Jahre vor Christi als "N v. Chr." (kein Jahr 0; intern 0 = 1 v. Chr., -1 = 2 v. Chr.)
+// NGZ-Modus (Taste NGZ): 1. Januar 3588 = 1. Januar im Jahr 1 NGZ, also NGZ-Jahr = gregorianisches Jahr - 3587.
+// Auch dort gibt es kein Jahr 0: dem Jahr 1 NGZ geht 1 v. NGZ (= 3587) voraus.
+var ngz = false, NGZ0 = 3587;
+function gJahrText(y) {
+  if (ngz) { var a = y - NGZ0; return a >= 1 ? a + " NGZ" : (1 - a) + " v.\u200ANGZ"; }
+  return y <= 0 ? (1 - y) + " v.\u200AChr." : String(y);
+}
+// Eingabe: "56400 v. Chr." oder "-56400" (= 56400 v. Chr.); ohne Zusatz n. Chr.
+// Im NGZ-Modus: "5 NGZ", "5 v. NGZ" oder "-5" (= 5 v. NGZ); Rueckgabe ist immer das astronomische gregorianische Jahr
+// Die Eingabe 0 liefert 0 zurueck (ungueltig, wird in eingabeG abgefangen); keine Zahl liefert NaN
+function gJahrLesen(txt) {
+  var t = String(txt).trim(), m = t.match(/\d+/);
+  if (!m) return NaN;
+  var n = parseInt(m[0], 10), neg = (ngz ? /v\.?\s*NGZ/i : /v\.?\s*Chr/i).test(t) || /^[-\u2212]/.test(t);
+  if (n == 0) return 0;
+  var a = neg ? 1 - n : n;
+  return ngz ? a + NGZ0 : a;
+}
+function ngzUmschalten() {
+  ngz = !ngz;
+  $("lampe").className = "lamp" + (ngz ? " on" : "");
+  aus();
+}
+// Schrift im Jahresfeld verkleinern, wenn der Text lang wird
+function fitJahr(e) {
+  var n = e.value.length;
+  e.style.fontSize = (n <= 13 ? 32 : Math.max(16, Math.floor(296 / (n * 0.6)))) + "px";
+}
+
+function isoWoche(z) {
+  var wd = (((z + 4) % 7) + 7) % 7; if (wd == 0) wd = 7;
+  var don = z - (wd - 1) + 3, jy = cfd(don)[0];
+  return floorDiv(don - dfc(jy, 1, 1), 7) + 1;
+}
+
+function aus() {
+  var g = cfd(cur), wd = (((cur + 4) % 7) + 7) % 7;
+  $("gtag").textContent = WT[wd];
+  $("gtag").className = "tag" + (wd == 0 ? " sonntag" : "");
+  $("gdatum").value = g[2];
+  $("gmonat").selectedIndex = g[1] - 1;
+  $("gjahr").value = gJahrText(g[0]); fitJahr($("gjahr"));
+  $("gwoche").textContent = isoWoche(cur) + ". Woche";
+  $("gschalt").textContent = gSchalt(g[0]) ? "Schaltjahr" : "";
+  var L = $("lmonat");
+  var l = lVonTag(cur);
+  fuelleL(l[0]);
+  fitMon($("gmonat"));
+  $("ldatum").value = l[2]; L.selectedIndex = l[1] - 1; fitMon(L); $("ljahr").value = l[0] + " dT"; fitJahr($("ljahr"));
+  $("lschalt").textContent = lExtra(l[0]) > 0 ? "Schaltjahr (+" + lExtra(l[0]) + " Ty)" : "";
+}
+
+// Schriftgröße des Monatsfensters an die Länge des Monatsnamens anpassen (z. B. "Berlen'ty der Vrehetatou")
+function fitMon(sel) {
+  var t = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "";
+  sel.style.fontSize = (t.length > 18 ? 11 : 16) + "px";
+}
+// Passt die Monatsliste an das Jahr an (12 oder 13 Torlon); die Auswahl bleibt erhalten, soweit moeglich
+function fuelleL(Y) {
+  var L = $("lmonat"), n = lMonate(Y).length, sel = L.selectedIndex;
+  if (L.options.length != n) {
+    L.innerHTML = "";
+    for (var i = 0; i < n; i++) { var o = document.createElement("option"); o.text = LNAMEN[i]; L.add(o); }
+    L.selectedIndex = Math.max(0, Math.min(sel, n - 1));
+  }
+}
+
+function eingabeG() {
+  var y = gJahrLesen($("gjahr").value);
+  if (isNaN(y)) { alert("Bitte eine Jahreszahl eingeben!"); return; }
+  if (String($("gjahr").value).match(/^\D*0+\D*$/)) { alert(ngz ? "In der NGZ gibt es kein Jahr 0." : "Im gregorianischen Kalender gibt es kein Jahr 0."); return; }
+  if (Math.abs(y) > MAXJ) { alert("Jahr zu gro\u00df (max. \u00b1" + MAXJ + ")."); return; }
+  var m = $("gmonat").selectedIndex + 1, d = parseInt($("gdatum").value, 10);
+  if (isNaN(d) || d < 1) { alert("Bitte eine Datumszahl eingeben!"); return; }
+  if (d > gTage(y, m)) { alert("Der Monat hat in diesem Jahr nur " + gTage(y, m) + " Tage."); return; }
+  cur = dfc(y, m, d); aus();
+}
+
+function eingabeL() {
+  var Y = parseInt($("ljahr").value.replace("\u2212", "-"), 10);
+  if (isNaN(Y)) { alert("Bitte eine Jahreszahl eingeben!"); return; }
+  if (Math.abs(Y) > MAXJ) { alert("Jahr zu gro\u00df (max. \u00b1" + MAXJ + ")."); return; }
+  var m = $("lmonat").selectedIndex + 1, t = parseInt($("ldatum").value, 10), ml = lMonate(Y);
+  if (m > ml.length) { alert("In diesem Jahr gibt es keinen Schalttorlon."); return; }
+  fuelleL(Y); // Monatsliste an das eingegebene Jahr anpassen; der gewaehlte Monat bleibt erhalten
+  if (isNaN(t) || t < 1) { alert("Bitte eine Tageszahl (Ty) eingeben!"); return; }
+  if (t > ml[m - 1]) { alert("Der Torlon hat nur " + ml[m - 1] + " Ty."); return; }
+  cur = lZuTag(Y, m, t); aus();
+}
+
+function schritt(k) { cur += k; aus(); }
+function heute() { var a = new Date(); cur = dfc(a.getFullYear(), a.getMonth() + 1, a.getDate()); aus(); }
+
+window.onload = function () {
+  var G = $("gmonat");
+  for (var i = 0; i < 12; i++) { var o = document.createElement("option"); o.text = GM[i]; G.add(o); }
+  heute();
+};
+</script>
+</body>
+</html>
