@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grundlagen</title>
+<style>
+body { background:#bbb; font-family:sans-serif; margin:0; padding:10px; }
+#frame { box-sizing:border-box; max-width:820px; margin:14px auto; padding:28px 36px 32px; background:#1b2240; color:#e4dcc4;
+  border:3px solid #6b4c12; box-shadow:0 4px 10px rgba(0,0,0,.6), 0 0 0 1px #000, inset 0 0 0 1px rgba(255,244,190,.35); }
+h1 { margin:0 0 18px; text-align:center; font:italic bold 30px Georgia,"Times New Roman",serif; color:#f0dfa0; text-shadow:0 1px 2px #000; }
+h2 { margin:26px 0 8px; font:italic bold 21px Georgia,"Times New Roman",serif; color:#f0dfa0; text-shadow:0 1px 2px #000;
+  border-bottom:1.5px solid #8c6a1c; padding-bottom:3px; }
+p { font-size:17px; line-height:1.55; margin:0 0 12px; text-align:justify; hyphens:auto; }
+</style>
+</head>
+<body>
+<div id="frame">
+<h1>Grundlagen</h1>
+<p>Die Idee zu diesem Kalender beschäftigte mich schon einige Jahre. Ich
+war auf das alte Tool von Christian Dahlhoff gestoßen, der in der
+Programmiersprache FORTRAN einige Umrechnungskalender entwickelt hatte.
+Leider sind diese Kalender fehlerhaft und nicht auf einer modernen
+32-Bit-Umgebung wie Windows 10/11 lauffähig.</p>
+<p>Ich beschäftigte mich daher zuerst mit seinen Grundlagen. Er ging den
+komplizierten Weg über die Berechnung rein über die Zeit, also die
+Anzahl an Minuten pro Tag und kombinierte dies mit den
+Jahreseinteilungen in Tagen und Monaten sowie den Schaltjahr-Regeln.</p>
+<p>Mir schwebte von Anfang an eine andere Berechnungsmethode vor.</p>
+<p>Kommen wir also zu ein paar grundsätzlichen Überlegungen.</p>
+<h2>1. Welche Programmiersprache?</h2>
+<p>Ich überlegte mir, dass es eine simple Sprache sein musste. Am besten
+etwas, was in jedem belieben Webbrowser läuft anstatt ein
+Stand-alone-Tool zu entwickeln. Bald kam ich auf JAVASCRIPT, was nicht
+mit JAVA zu verwechseln ist. Alle modernen Browser unterstützen
+Javascript und es war die perfekte Lösung. Ich sah mir im Internet
+verschiedene Datumsrechner an, bis ich verstand, wie sie ungefähr
+funktionieren. Dann ging es an die Sammlung der Grundlagen für die
+Berechnung.</p>
+<h2>2. Die terranische Zeitrechnung</h2>
+<p>Ich begann mit dem einfacheren Teil. Der gregorianische Kalender ist
+die moderne Festlegung, wieviel Tage ein Monat hat, wieviele Monate es
+gibt und wann ein Schaltjahr erforderlich wird. Er geht auf den Papst
+Gregor XIII zurück, der ihn im Jahre 1582 mit einer päpstlichen Bulle
+verordnete. Er löste den zuvor benutzen julianischen Kalender ab, der
+noch auf den römischen Kaiser Julius Cäsar zurückging. Man hatte
+festgestellt, dass bestimmte Tage wie die Sommer- und Wintersonnenwende
+sich immer weiter von den tatsächlich messbaren Ereignissen entfernte.
+Schuld war eine recht ungenaue Korrektur des julianischen Kalenders
+durch die verwendete Schaltjahr-Regel. Durch die Einführung des
+gregorianischen Kalenders war ein Jahr nun 365,2425 Tage lang und wurde
+mit der bekannten 4-Jahres-Regel für die Einfügung des 29. Februars als
+Schalttag korrigiert. Im Jahre 1582 führte die Einführung des neuen
+Kalenders zu einer kuriosen Situation: Auf den Donnerstag, den 4.
+Oktober, folgte Freitag, der 15. Oktober 1582.</p>
+<h2>3. Die lemurische Zeitrechnung</h2>
+<p>Da die lemurische Zeitrechnung fiktiv ist, kann man nur die in
+mehreren Quellen verstreuten Angaben aus der Perry-Rhodan-Serie
+heranziehen. Vor allem in Centauri 11 hat Rainer Castor wesentliche
+Grundlagen beschrieben, die ich nutzen konnte. Ich hatte als jetzt
+zumindest die Angabe, dass die lemurische Zeitrechnung mit dem Jahr
+56.400 vor Christi Geburt begann. Ich wusste, wieviele Monate (Torlons)
+es gab, wieviele Tage (Ty) ein Torlon hatte und wie die Schaltjahr-Regel
+aussah. Das reichte für erste Tests. Bei meinen späteren
+Testberechnungen fiel mir auf, dass manche Autoren es mit einer genauen
+Umrechnung von terranischen und lemurischen Datumsangaben wohl nicht so
+genau genommen, sondern diese Umrechnung wohl eher grob geschätzt haben.
+Das war soweit OK, weil es für die Handlung unerheblich war und es eh
+niemand nachrechnen würde…</p>
+<h2>4. Das Referenzjahr</h2>
+<p>Mein Ansatz verlangte, ein Startdatum für die Umrechnung festzulegen.
+Ich wollte ja nicht den komplizierten Weg von Dahlhoff gehen, sondern
+einen einfacheren, logisch nachvollziehbaren. Da die Tageslänge und die
+Dauer eines astronomischen Jahres auf Lemur und Terra exakt gleich sind
+(es handelt sich ja um denselben Planeten), konnte ich die Anzahl der
+Tage vom aktuellen Datum bis zum Beginn der lemurischen Zeitrechnung
+berechnen. Dazu habe ich angenommen, dass der erste Tag der lemurischen
+Zeitrechnung der 1. Ty im Torlon Jannhis war und damit dem 1. Januar im
+gregorianischen Kalender entspricht. Mir war bewusst, dass dies nur eine
+vorläufige Festlegung sein konnte.</p>
+<p>Ich möchte die Berechnung des Scripts anhand eines Beispiels
+verdeutlichen. Wir wollen ein Datum des gregorianischen Kalenders in ein
+lemurisches Datum umrechnen. Das Script berechnet anhand der Tage pro
+Monat und der Schaltjahr-Regel die Anzahl der Tage, die seit dem Beginn
+der lemurischen Zeitrechnung vergangen sind. Dieser Tag war für die
+Testberechnungen der erste Tag im Jahr 56.400 vor Christus. Mit dieser
+Anzahl an Tagen rechnet das Script nun auf der lemurischen Seite die
+gleiche Zahl hoch, diesmal unter Berücksichtigung der lemurischen Tage
+pro Monat und der lemurischen Schaltjahr-Regel. Das Ergebnis wird
+angezeigt. Umgekehrt von einem lemurischen Datum in ein gregorianischen
+/ terranisches Datum verfährt das Script entsprechend. Es wird immer
+zuerst die Anzahl der Tage seit dem Referenztag berechnet.</p>
+<h2>5. Das Jahr Null</h2>
+<p>Nun stieß ich bei der Weiterentwicklung auf ein Problem. Im realen
+gregorianischen Kalender gibt es kein Jahr Null. Es war zu klären, wie
+es im Perryversum gehandhabt wird. Dazu gibt es einige widersprüchliche
+Quellen. Eine Quellenrecherche von anderen Mitgliedern der Perrypedia
+und mir ergab schließlich, dass nur ein Autor gleich mehrfach von einem
+Jahr Null im gregorianischen Kalender ausgegangen ist. Der Autor war
+ausgerechnet Hanns Kneifel, von dem auch Atlans Zeitabenteuer stammen.
+Als dann der Wechsel von der christlichen Zeitrechnung zur Neuen
+Galaktischen Zeitrechnung erfolgte, wurde in mehreren Quellen darauf
+hingewiesen, dass die NGZ mit dem Jahr 1 beginnt, wie die alte
+Zeitrechnung auch. Ich habe mich schließlich dazu entschlossen, Hanns
+Kneifel zu ignorieren und für den gregorianischen Kalender kein Jahr
+Null zu berücksichtigen, auch nicht für die NGZ.</p>
+<p>Blieb noch die Frage, wie die Lemurer es gehandhabt haben. Es fanden
+sich mehrere Quellen, dass die Lemurer ihre Zeitrechnung mit dem Jahr
+Null begonnen haben. Ich habe diesen Umstand im Script
+berücksichtigt.</p>
+<h2>6. Das Referenzdatum</h2>
+<p>Jetzt hatte ich ein Datumsrechner, der wie gewünscht in beide
+Richtungen funktioniert. Mit einem zusätzlichen Button „NGZ“ lässt sich
+auch diese Zeitrechnung nutzen. Aber eine Grundlage fehlte noch. Ich
+hatte den 1. Tag im ersten Monat der lemurischen Zeitrechnung mit dem 1.
+Januar des gregorianischen Kalenders gleichgesetzt. Der Jahresanfang war
+damit bei beiden Kalendern gleich. Mir fehlte aber ein Referenzdatum,
+eine Quelle, die eindeutig einen Tag im lemurischen Kalender benennt und
+das gregorianische Äquivalent ebenfalls. Glücklicherweise gibt es so
+einen Hinweis, durch Rainer Castor selbst. In Centauri 11 legte den
+Castor 18. Ty des Torlons Ezrach 6332 dT als den 23. Oktober 50.068 vor
+Christus fest. Ich habe das Script entsprechend angepasst.</p>
+<h2>7. Layout und Gestaltung</h2>
+<p>Zum Abschluss ging es noch um das Layout des Kalenders und die
+grafische Gestaltung. Was würde besser passen las die Armaturen von H.G.
+Well‘s berühmter Zeitmaschine? Farbige Anzeigefelder, in Messing
+eingefasst und den Rest mit mitternachtsblauem Samt verkleidet. Ich
+hoffe, Ihr findet es so ansprechend wie ich.</p>
+<p>G. Schelm, im Dezember 2026</p>
+</div>
+</body>
+</html>
